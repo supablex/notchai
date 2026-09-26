@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NotchAI · Arayüz taslak önizlemesi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14191c;color:#eee;font:13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}button:focus-visible{outline:2px solid #8fddbd;outline-offset:2px}button:hover{filter:brightness(1.22)}.desktop{height:570px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 20% 50%,#39534d77,transparent 55%),radial-gradient(ellipse at 75% 100%,#33485988,transparent 65%),#20282d}.menu{height:32px;display:flex;align-items:center;padding:0 24px;gap:20px;color:#cad1d0;font-size:11px;background:#ffffff05}.menu b{color:#f2f3f2}.menu .spacer{flex:1}.underlay{position:absolute;left:calc(50% - 350px);top:118px;width:700px;height:355px;border-radius:13px;background:#d3dcd20a;border:1px solid #fff1;box-shadow:0 25px 70px #0003;display:flex;opacity:.5}.sidebar{width:155px;border-right:1px solid #fff1;padding:32px 22px}.line{height:7px;border-radius:4px;background:#ffffff14;margin-bottom:18px}.doc{flex:1;padding:40px}.doc .line{height:5px;margin-bottom:15px}.notch{position:absolute;z-index:4;top:0;left:50%;transform:translateX(-50%);width:190px;height:32px;border-radius:0 0 12px 12px;background:#000}.trigger{position:absolute;z-index:6;top:0;left:50%;transform:translateX(-50%);width:216px;height:41px}.panel{position:absolute;top:0;left:50%;margin-left:-260px;width:520px;height:460px;background:#000;border-radius:0 0 24px 24px;box-shadow:0 20px 60px #0008;z-index:3;overflow:hidden;border:1px solid #ffffff16;border-top:0;display:flex;flex-direction:column;transition:none}.panel.hidden{opacity:0;transform:translateY(-10px);pointer-events:none}.safe{height:32px;flex-shrink:0}.header{height:42px;display:flex;align-items:center;padding:0 13px;gap:6px;flex-shrink:0;border-bottom:1px solid #ffffff17}.providers{display:flex;gap:2px}.providers button{height:27px;font-size:12px;color:#929292;padding:0 10px;border-radius:8px}.providers .selected{background:#262626;color:#fff}.dot{width:5px;height:5px;background:#8fddbd;border-radius:50%;display:inline-block;vertical-align:2px;margin-right:6px}.spacer{flex:1}.icon{width:26px;height:26px;display:grid;place-items:center;color:#a6a6a6;font-size:14px;border-radius:7px}.icon.active{color:#8fddbd;background:#8fddbd1e}.icon svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}.content{padding:18px;flex:1;overflow:auto}.question{width:max-content;max-width:360px;margin:0 0 20px auto;padding:9px 12px;border-radius:12px;background:#131517;font-size:13px}.answerhead{display:flex;align-items:center;gap:6px;color:#939393;font-size:10px;height:17px;margin-bottom:9px}.sparkle{color:#8fddbd}.answer{font-size:13px;line-height:1.65;color:#e8e8e8}.answer p{margin:0 0 10px}.answer strong{color:#f2f5f3;font-weight:600}.composer{height:69px;margin:0 14px;background:#131517;border:1px solid #ffffff17;border-radius:13px;padding:13px;display:flex;align-items:flex-start;color:#909090;flex-shrink:0}.send{width:29px;height:29px;border-radius:9px;background:#8fddbd;color:#111;display:grid;place-items:center;font-size:19px;margin-top:14px}.hint{height:27px;font-size:9px;color:#919191;display:flex;align-items:center;margin:0 18px;flex-shrink:0}.footer{height:43px;display:flex;align-items:center;gap:8px;padding:0 15px;border-top:1px solid #ffffff17;flex-shrink:0}.modes{padding:2px;border-radius:7px;background:#1a1a1a;display:flex;font-size:10px}.modes span{padding:5px 9px;color:#919191;border-radius:5px}.modes .selected{background:#3a3a3a;color:white}.api{font-size:9px;color:#919191}.copy{font-size:11px;display:flex;align-items:center;gap:6px}.copy svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.4}.copy small{font-size:10px;color:#919191;margin-left:2px}.caption{max-width:920px;margin:0 auto;padding:36px 26px}.eyebrow{font-size:10px;letter-spacing:2px;color:#8fddbd;margin-bottom:12px}h1{font-weight:500;font-size:26px;letter-spacing:-.7px;margin:0 0 13px}.caption p{font-size:13px;color:#a4b1b1;line-height:1.65;margin:0;max-width:700px}.bottom{display:flex;gap:9px;margin-top:20px}.bottom button{padding:9px 14px;border:1px solid #ffffff25;border-radius:9px;font-size:12px}.tag{margin-left:auto;display:flex;align-items:center;font-size:11px;color:#8a9a99}.toast{position:absolute;bottom:150px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#242a28;color:#8fddbd;display:none;font-size:11px;z-index:9}.camera{width:6px;height:6px;position:absolute;right:32px;top:12px;background:#102326;border-radius:50%;border:1px solid #173337}@media(prefers-reduced-motion:reduce){.panel{transition:none}}@media(max-width:620px){.desktop{height:535px}.panel{width:calc(100% - 24px);left:12px;margin:0}.menu span:nth-child(n+3):not(.spacer){display:none}.underlay{width:90%;left:5%}.tag{display:none}.caption{padding:24px}}
+</style><style>
+.tabs{display:flex;gap:2px;padding:4px 10px 0;min-height:36px;flex-shrink:0}.tabs button{flex:1;padding:0 5px!important;white-space:nowrap}.header{height:31px}.panel{background:#fff;color:#222;border-color:#0002}.safe{background:#fff}.header,.footer{border-color:#0002}.providers button{color:#666}.providers .selected{background:#ededed;color:#191919}.dot{background:#146b4f}.icon{color:#616161}.icon.active{color:#146b4f;background:#146b4f18}.question,.composer{background:#f2f5f5;color:#222}.composer{border-color:#0002}.composer>span{color:#666}.answerhead,.hint,.api{color:#666}.sparkle{color:#146b4f}.answer{color:#222}.answer strong{color:#151515}.send{background:#146b4f;color:white}.modes{background:#f0f0f0}.modes span{color:#666}.modes .selected{background:#d9d9d9;color:#191919}.copy{color:#333}.copy small{color:#666}.toast{color:#146b4f;background:#e8f5ec}
+</style>
+<div class="desktop">
+  <div class="menu"><b>●</b><b>Finder</b><span>Dosya</span><span>Düzenle</span><span>Görüntü</span><div class="spacer"></div><span>Wi-Fi</span><span>100%</span><span>12:30</span></div>
+  <div class="underlay" aria-hidden="true"><div class="sidebar"><div class="line"></div><div class="line" style="width:75%"></div><div class="line"></div><div class="line" style="width:55%"></div></div><div class="doc"><div class="line" style="height:12px;width:47%;margin-bottom:35px"></div><div class="line"></div><div class="line"></div><div class="line" style="width:68%"></div><div class="line" style="margin-top:32px"></div><div class="line" style="width:85%"></div></div></div>
+  <div class="notch"><span class="camera"></span></div><div class="trigger" aria-label="Notch tetikleme bölgesi"></div>
+  <div class="panel">
+    <div class="safe"></div>
+    <div class="tabs providers"><button class="selected" id="chatgpt">ChatGPT</button><button id="perplexity">Perplexity</button><button id="copilot" title="GitHub Copilot">Copilot</button><button id="duckai">Duck.ai</button><button id="gmail">Gmail</button></div><div class="header"><span id="service-title" style="color:#666;font-size:10px">ChatGPT</span><div class="spacer"></div>
+      <button class="icon" title="Yeni sohbet" id="new">+</button>
+      <button class="icon active" title="Paneli sabitle" id="pin"><svg viewBox="0 0 16 16"><path d="M6 2h4M6 2v4L4 9v1h8V9l-2-3V2M8 10v4"/></svg></button>
+      <button class="icon" title="Ayarlar" id="settings"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/><path d="M5 2v4M10 6v4M6 10v4"/></svg></button>
+      <button class="icon" title="Gizle" id="hide"><svg viewBox="0 0 16 16"><path d="m4 10 4-4 4 4"/></svg></button>
+    </div>
+    <div class="content"><div class="question">Notch mantığıyla nasıl çalışacak?</div><div class="answerhead"><span class="sparkle">✳</span><span id="provider">OpenAI · örnek yanıt</span><div class="spacer"></div><span>▢</span></div><div class="answer"><p>Fareyi notch’a yaklaştırdığında panel açılır. Uzaklaştırdığında gizlenir; sohbetin açık kalır.</p><p><strong>Sorunu yaz, cevabı oku, tek tıkla kopyala.</strong><br>Uzun bir yanıtı okurken iğne simgesiyle paneli sabitleyebilirsin.</p></div></div>
+    <div class="composer"><span>Bir şey sor…</span><div class="spacer"></div><button class="send" title="Önizleme bilgisi" id="send">↑</button></div><div class="hint"><span>Enter gönderir · ⇧Enter yeni satır</span><div class="spacer"></div><span id="model">gpt-4.1-mini</span></div>
+    <div class="footer"><div class="modes"><span>Web</span><span class="selected">Sade</span></div><span class="api">API</span><div class="spacer"></div><button class="copy" id="copy"><svg viewBox="0 0 16 16"><rect x="5" y="2" width="8" height="10" rx="1.5"/><path d="M3 5H2v9h8v-1"/></svg><span id="copy-title">Yanıtı kopyala</span> <small>⌘⇧C</small></button></div>
+  </div><div class="toast" role="status"></div>
+</div>
+<div class="caption"><div class="eyebrow">NOTCHAI / MACOS</div><h1>İhtiyacın olduğunda açılır.</h1><p>Bu, NotchAI 1.0.5’in beş sekmeli etkileşimli arayüz taslağıdır; gerçek macOS ekran görüntüsü değildir. AI bağlantısı içermez. Gerçek uygulamayı oluşturmak için paketteki <b>Kur.command</b> dosyasını Mac’inde aç.</p><div class="bottom"><button id="show">Paneli göster</button><button id="hover">Fareyle açılmayı dene</button><span class="tag">520 × 460 · 13 pt · Açık görünüm</span></div></div>
+<script>
+const panel=document.querySelector('.panel'), pin=document.querySelector('#pin');
+let pinned=true, timer, openTimer;
+const show=()=>{clearTimeout(timer);panel.classList.remove('hidden')};
+const hide=()=>panel.classList.add('hidden');
+function toast(s){const t=document.querySelector('.toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
+document.querySelector('.trigger').onmouseenter=()=>{openTimer=setTimeout(show,0)};
+document.querySelector('.trigger').onmouseleave=()=>clearTimeout(openTimer);
+panel.onmouseenter=()=>clearTimeout(timer);
+panel.onmouseleave=()=>{if(!pinned)hide()};
+pin.onclick=()=>{pinned=!pinned;pin.classList.toggle('active',pinned);toast(pinned?'Panel sabitlendi':'Fare uzaklaşınca gizlenir')};
+document.querySelector('#hide').onclick=()=>{pinned=false;pin.classList.remove('active');hide()};
+document.querySelector('#show').onclick=()=>{pinned=true;pin.classList.add('active');show()};
+document.querySelector('#hover').onclick=()=>{pinned=false;pin.classList.remove('active');hide();toast('Fareyi ekranın üst ortasındaki siyah notch’a götür')};
+document.querySelector('#copy').onclick=async()=>{try{const answer=document.querySelector('.answer');const text=answer?answer.innerText:window.getSelection().toString();if(!text){toast('Önce kopyalanacak metni seç.');return}await navigator.clipboard.writeText(text);toast('Önizleme metni kopyalandı')}catch{toast('Önizlemede pano erişimi yok. Gerçek uygulama macOS panosunu kullanır.')}};
+document.querySelector('#settings').onclick=()=>toast('Uygulamada: boyut, yazı, gecikme ve API ayarları');
+document.querySelector('#send').onclick=()=>toast('Bu görsel önizlemedir. Soru sormak için Mac uygulamasını kur.');
+let activeProvider='chatgpt';
+document.querySelector('#new').onclick=()=>toast(activeProvider==='gmail'?'Gerçek uygulamada gelen kutusuna döner.':'Gerçek uygulamada yeni sohbet açar.');
+const names={chatgpt:'ChatGPT',perplexity:'Perplexity',copilot:'GitHub Copilot',duckai:'Duck.ai',gmail:'Gmail'};
+const nativePreview=document.querySelector('.content').innerHTML;
+for(const id of Object.keys(names))document.querySelector('#'+id).onclick=()=>{
+  activeProvider=id;
+  const native=id==='chatgpt'||id==='perplexity';
+  document.querySelectorAll('.providers button').forEach(b=>b.classList.toggle('selected',b.id===id));
+  document.querySelector('#service-title').textContent=names[id];
+  document.querySelector('.content').innerHTML=native?nativePreview:'<div style="padding:40px 8px;color:#333"><h2 style="font-size:18px">'+names[id]+'</h2><p style="line-height:1.7">Gerçek uygulamada bu servisin web sayfası burada açılır. Bu önizleme servise bağlı değildir.</p>'+(id==='gmail'?'<p style="font-size:11px;line-height:1.6">Google uygulama içinden girişi engellerse Tarayıcıda aç seçeneğini kullan.</p>':'')+'</div>';
+  document.querySelector('.composer').style.display=native?'flex':'none';
+  document.querySelector('.hint').style.display=native?'flex':'none';
+  document.querySelector('.modes').innerHTML=native?'<span>Web</span><span class="selected">Sade</span>':'<span class="selected">Web</span>';
+  document.querySelector('.api').textContent=native?'API':'↻  ↗';
+  document.querySelector('#copy-title').textContent=native?'Yanıtı kopyala':'Seçimi kopyala';
+  document.querySelector('#new').textContent=id==='gmail'?'▱':'+';
+  document.querySelector('#new').title=id==='gmail'?'Gelen kutusu':'Yeni sohbet';
+  if(native){document.querySelector('#provider').textContent=(id==='chatgpt'?'OpenAI':'Perplexity')+' · örnek yanıt';document.querySelector('#model').textContent=id==='chatgpt'?'gpt-4.1-mini':'sonar'}
+};
+</script>
+</html>
