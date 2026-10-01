@@ -33,7 +33,7 @@ if [ "$notchai_os_major" -lt 13 ]; then
     exit 1
 fi
 
-printf '\nNotchAI 1.0.6 · Kişisel macOS kurulumu\n\n'
+printf '\nNotchAI 1.0.7 · Kişisel macOS kurulumu\n\n'
 if ! xcrun --find swiftc >/dev/null 2>&1; then
     printf 'Apple Command Line Tools gerekiyor. Apple kurulum penceresi açılacak.\n'
     printf 'Kurulum bitince Kur.command dosyasını yeniden aç. Tam Xcode gerekli değil.\n'

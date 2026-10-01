@@ -1,4 +1,6 @@
-# NotchAI 1.0.6
+# NotchAI 1.0.7
+
+1.0.7: Uygulama uzun süre açık kaldıktan sonra panelin tam ekran uygulamaların (ör. Brave tam ekran) üzerinde artık açılmaması hatası giderildi; panel artık yeniden başlatma gerekmeden kendini onarır.
 
 1.0.6: **⌥2** paneli gösterir/gizler; üst satırdaki kaydırıcı saydamlığı ayarlar; Gmail sekmesinde gelen kutusu/okunmamış/yıldızlı, arama ve **Yaz** düğmeleri, sekmede okunmamış sayısı, e-posta bağlantılarının tarayıcıda açılması ve eklerin İndirilenler’e inmesi; uygulama gizlendikten sonra (⌥⌘H) panelin artık açılmaması hatası giderildi.
 

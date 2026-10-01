@@ -13,7 +13,7 @@ final class ClickableHostingView<Content: View>: NSHostingView<Content> {
 
 @MainActor
 final class PanelController: NSObject {
-    let panel: NotchPanel
+    private(set) var panel: NotchPanel
     private let prefs: Preferences
     private let web: WebStore
     private let chat: ChatStore
@@ -31,23 +31,8 @@ final class PanelController: NSObject {
 
     init(prefs: Preferences, web: WebStore, chat: ChatStore) {
         self.prefs = prefs; self.web = web; self.chat = chat
-        panel = NotchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel = Self.makePanel()
         super.init()
-        panel.isOpaque = false
-        panel.backgroundColor = .clear
-        panel.hasShadow = true
-        panel.isFloatingPanel = true
-        panel.hidesOnDeactivate = false
-        panel.becomesKeyOnlyIfNeeded = false
-        panel.isReleasedWhenClosed = false
-        panel.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
-        panel.acceptsMouseMovedEvents = true
-        panel.animationBehavior = .none
-        // "Hide Others" (⌥⌘H) used to hide the app; later orderFront calls
-        // then silently failed until relaunch.
-        panel.canHide = false
-        panel.appearance = NSAppearance(named: .aqua)
         let root = PanelView(prefs: prefs, web: web, chat: chat,
                              hide: { [weak self] in self?.hide(manual: true) },
                              copy: { [weak self] in self?.copyLatest() })
@@ -70,6 +55,7 @@ final class PanelController: NSObject {
         nc.addObserver(self, selector: #selector(menuBegan), name: NSMenu.didBeginTrackingNotification, object: nil)
         nc.addObserver(self, selector: #selector(menuEnded), name: NSMenu.didEndTrackingNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(willSleep), name: NSWorkspace.willSleepNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(activeSpaceChanged), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
         for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
             NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(didWake), name: name, object: nil)
         }
@@ -88,6 +74,50 @@ final class PanelController: NSObject {
             return event
         }
         startHoverDetection()
+    }
+    private static func makePanel() -> NotchPanel {
+        let panel = NotchPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.isFloatingPanel = true
+        panel.hidesOnDeactivate = false
+        panel.becomesKeyOnlyIfNeeded = false
+        panel.isReleasedWhenClosed = false
+        panel.level = NSWindow.Level(rawValue: NSWindow.Level.statusBar.rawValue + 1)
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        panel.acceptsMouseMovedEvents = true
+        panel.animationBehavior = .none
+        // "Hide Others" (⌥⌘H) used to hide the app; later orderFront calls
+        // then silently failed until relaunch.
+        panel.canHide = false
+        panel.appearance = NSAppearance(named: .aqua)
+        return panel
+    }
+    /// After long uptimes / display or Space reconfigurations the WindowServer
+    /// can pin the panel to the Spaces that existed at that moment, dropping its
+    /// "all Spaces" membership. It then never appears over full-screen apps
+    /// created later (e.g. Brave in full screen) until relaunch. Re-asserting
+    /// collectionBehavior or re-ordering does not heal it, so move the live
+    /// content (chats, web views) into a freshly created window.
+    private func rebuildPanel() {
+        let old = panel
+        let content = old.contentView
+        let frame = old.frame
+        let alpha = old.alphaValue
+        old.contentView = nil
+        old.orderOut(nil)
+        let fresh = Self.makePanel()
+        fresh.contentView = content
+        fresh.setFrame(frame, display: false)
+        fresh.alphaValue = alpha
+        panel = fresh
+        old.close()
+    }
+    private func ensureOnActiveSpace() {
+        guard panel.isVisible, !panel.isOnActiveSpace else { return }
+        rebuildPanel()
+        panel.orderFrontRegardless()
     }
     private func startHoverDetection() {
         // Continuous hover is the user-facing task even while the panel is
@@ -180,6 +210,7 @@ final class PanelController: NSObject {
         }
         if NSApp.isHidden { NSApp.unhideWithoutActivation() }
         panel.orderFrontRegardless()
+        ensureOnActiveSpace()
         if focus { panel.makeKey() }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : 0.18
@@ -214,6 +245,12 @@ final class PanelController: NSObject {
     @objc private func screensChanged() {
         suppressUntilExit = false
         if prefs.expanded { show() }
+    }
+    @objc private func activeSpaceChanged() {
+        guard prefs.expanded else { return }
+        let wasKey = panel.isKeyWindow
+        ensureOnActiveSpace()
+        if wasKey { panel.makeKey() }
     }
     @objc private func menuBegan() { menuTracking = true }
     @objc private func menuEnded() { menuTracking = false; exitedAt = nil }
