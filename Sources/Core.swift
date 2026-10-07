@@ -124,6 +124,38 @@ enum GmailView: Equatable {
         }
     }
     var url: URL { URL(string: Provider.gmail.website.absoluteString + fragment)! }
+
+    /// Gmail's touch layout fits the narrow panel; it uses its own hash routes.
+    static let mobileHome = URL(string: "https://mail.google.com/mail/mu/mp/")!
+    var mobileFragment: String {
+        switch self {
+        case .inbox: return ""
+        case .unread: return "#tl/search/is%3Aunread%20in%3Ainbox"
+        case .starred: return "#tl/Starred"
+        case .compose: return "#co"
+        case .search(let query):
+            let words = query.split(whereSeparator: \.isWhitespace).map {
+                String($0).addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+            }
+            return words.isEmpty ? "" : "#tl/search/" + words.joined(separator: "%20")
+        }
+    }
+    var mobileURL: URL { URL(string: Self.mobileHome.absoluteString + mobileFragment)! }
+    func url(mobile: Bool) -> URL { mobile ? mobileURL : url }
+}
+
+/// iPhone Safari identity so Gmail serves its mobile web layout.
+/// Safari keeps the OS token frozen at 18_6 from Safari 26 onward.
+func gmailMobileUserAgent(safariVersion: String?) -> String {
+    let version = safariVersion.flatMap { $0.isEmpty ? nil : $0 } ?? "18.0"
+    return "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 "
+        + "(KHTML, like Gecko) Version/\(version) Mobile/15E148 Safari/604.1"
+}
+
+/// Mobile Gmail URLs do not open in desktop browsers; those use the desktop inbox.
+func isGmailMobileURL(_ url: URL?) -> Bool {
+    guard let url, Provider.gmail.owns(url) else { return false }
+    return url.path.hasPrefix("/mail/mu/")
 }
 
 /// Gmail titles look like "Inbox (12) - name@gmail.com - Gmail".

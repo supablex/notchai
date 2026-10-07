@@ -140,6 +140,24 @@ struct CoreTests {
                "Gmail search fragment")
         expect(GmailView.search("   ").fragment == "#inbox", "empty Gmail search returns inbox")
         expect(GmailView.compose.url.absoluteString == "https://mail.google.com/mail/u/0/#inbox?compose=new", "Gmail compose URL")
+        expect(GmailView.inbox.mobileURL.absoluteString == "https://mail.google.com/mail/mu/mp/", "mobile Gmail inbox URL")
+        expect(GmailView.unread.mobileURL.absoluteString == "https://mail.google.com/mail/mu/mp/#tl/search/is%3Aunread%20in%3Ainbox",
+               "mobile Gmail unread URL")
+        expect(GmailView.starred.url(mobile: true).absoluteString == "https://mail.google.com/mail/mu/mp/#tl/Starred",
+               "mobile Gmail starred URL")
+        expect(GmailView.compose.url(mobile: true).absoluteString == "https://mail.google.com/mail/mu/mp/#co", "mobile Gmail compose URL")
+        expect(GmailView.search("from:ali  fatura").url(mobile: true).absoluteString
+               == "https://mail.google.com/mail/mu/mp/#tl/search/from%3Aali%20fatura", "mobile Gmail search URL")
+        expect(GmailView.search("  ").mobileFragment.isEmpty, "empty mobile search returns inbox")
+        expect(GmailView.starred.url(mobile: false) == GmailView.starred.url, "desktop Gmail URLs unchanged")
+        expect(Provider.gmail.owns(GmailView.compose.mobileURL), "Gmail owns mobile URLs")
+        expect(isGmailMobileURL(URL(string: "https://mail.google.com/mail/mu/mp/123/#tl/Inbox")), "mobile Gmail URL detected")
+        expect(!isGmailMobileURL(URL(string: "https://mail.google.com/mail/u/0/#inbox")), "desktop Gmail URL is not mobile")
+        expect(!isGmailMobileURL(URL(string: "https://mail.google.com.attacker.test/mail/mu/mp/")), "lookalike host is not Gmail")
+        let mobileAgent = gmailMobileUserAgent(safariVersion: "26.6.2")
+        expect(mobileAgent.contains("iPhone") && mobileAgent.contains("Mobile/") && mobileAgent.contains("Version/26.6.2 "),
+               "mobile Gmail user agent identifies iPhone Safari")
+        expect(gmailMobileUserAgent(safariVersion: nil).contains("Version/18.0 "), "mobile user agent fallback version")
         expect(unwrapGoogleRedirect(URL(string: "https://www.google.com/url?q=https://example.com/a?b%3D1&sa=D")!)?.absoluteString == "https://example.com/a?b=1",
                "Google redirect unwrapped")
         expect(unwrapGoogleRedirect(URL(string: "https://www.google.com/url?q=javascript:alert(1)")!) == nil, "redirect rejects non-web scheme")

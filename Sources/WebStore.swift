@@ -11,6 +11,48 @@ final class WebStore: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     private var views: [Provider: WKWebView] = [:]
     private var popups: [NSWindow] = []
     private var titleObservation: NSKeyValueObservation?
+    private var gmailTimer: Timer?
+    private var gmailLoadedAt: Date?
+    private static let safariVersion = Bundle(path: "/Applications/Safari.app")?
+        .infoDictionary?["CFBundleShortVersionString"] as? String
+    /// Mobile Gmail scrolls an opened message only through touch gestures on an
+    /// overflow-hidden box, which a Mac trackpad or mouse wheel cannot reach.
+    /// This forwards vertical wheel input to that box when the page itself
+    /// cannot scroll, and hides the "get the app" banner. Desktop Gmail is untouched.
+    private static let gmailMobileScript = """
+    (() => {
+      if (!location.pathname.startsWith('/mail/mu/') || window.__notchaiMobileGmail) return;
+      window.__notchaiMobileGmail = true;
+      const style = document.createElement('style');
+      style.textContent = '#speedbump { display: none !important; }';
+      (document.head || document.documentElement).appendChild(style);
+      const overflow = el => getComputedStyle(el).overflowY;
+      const isTouchScroller = el => el.scrollHeight - el.clientHeight > 1 && overflow(el) === 'hidden'
+        && el.clientHeight > innerHeight * 0.4 && el.clientHeight < innerHeight - 8 && el.getClientRects().length > 0;
+      let lastBox = null;
+      const findBox = start => {
+        for (let el = start; el; el = el.parentElement) {
+          if (el.scrollHeight - el.clientHeight <= 1) continue;
+          if (['auto', 'scroll', 'overlay'].includes(overflow(el))) return null;
+          if (isTouchScroller(el)) return el;
+        }
+        if (lastBox && lastBox.isConnected && isTouchScroller(lastBox)) return lastBox;
+        return [...document.body.querySelectorAll('div')].filter(isTouchScroller)
+          .sort((a, b) => (b.scrollHeight - b.clientHeight) - (a.scrollHeight - a.clientHeight))[0] || null;
+      };
+      addEventListener('wheel', event => {
+        if (event.ctrlKey || event.defaultPrevented || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+        const root = document.scrollingElement;
+        if (root && root.scrollHeight - root.clientHeight > 1) return;
+        const box = findBox(event.target instanceof Element ? event.target : null);
+        if (!box) return;
+        lastBox = box;
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? box.clientHeight : 1;
+        box.scrollTop += event.deltaY * unit;
+        event.preventDefault();
+      }, { passive: false, capture: true });
+    })();
+    """
     private let prefs: Preferences
     private let websiteDataStore: WKWebsiteDataStore
     private let initialRequestLoader: ((Provider, WKWebView) -> Void)?
@@ -29,25 +71,99 @@ final class WebStore: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         configuration.websiteDataStore = websiteDataStore
         if provider == .gmail {
             // Without a Safari token Gmail treats WebKit as an outdated browser.
-            let safari = Bundle(path: "/Applications/Safari.app")?.infoDictionary?["CFBundleShortVersionString"] as? String
-            configuration.applicationNameForUserAgent = "Version/\(safari ?? "18.0") Safari/605.1.15"
+            configuration.applicationNameForUserAgent = "Version/\(Self.safariVersion ?? "18.0") Safari/605.1.15"
+            configuration.userContentController.addUserScript(WKUserScript(
+                source: Self.gmailMobileScript, injectionTime: .atDocumentEnd,
+                forMainFrameOnly: true, in: .defaultClient))
         }
         let view = makeView(configuration)
         views[provider] = view
         if provider == .gmail {
+            applyGmailUserAgent(view)
             titleObservation = view.observe(\.title, options: [.initial, .new]) { [weak self] view, _ in
                 let count = gmailUnreadCount(title: view.title)
                 Task { @MainActor [weak self] in
-                    if self?.gmailUnread != count { self?.gmailUnread = count }
+                    // The mobile layout has no count in its title; the feed supplies it.
+                    guard let self = self, !self.prefs.gmailMobile else { return }
+                    if self.gmailUnread != count { self.gmailUnread = count }
                 }
             }
+            startGmailKeepAlive()
         }
         if let initialRequestLoader {
             initialRequestLoader(provider, view)
         } else {
-            view.load(URLRequest(url: provider.website))
+            view.load(URLRequest(url: home(provider)))
         }
         return view
+    }
+    private func home(_ provider: Provider) -> URL {
+        provider == .gmail ? GmailView.inbox.url(mobile: prefs.gmailMobile) : provider.website
+    }
+    private func applyGmailUserAgent(_ view: WKWebView) {
+        view.customUserAgent = prefs.gmailMobile ? gmailMobileUserAgent(safariVersion: Self.safariVersion) : nil
+    }
+    /// Switches an open Gmail tab between the mobile and desktop layouts.
+    func applyGmailLayout() {
+        guard let view = views[.gmail] else { return }
+        applyGmailUserAgent(view)
+        failures[Provider.gmail.rawValue] = nil
+        gmailUnread = prefs.gmailMobile ? 0 : gmailUnreadCount(title: view.title)
+        view.load(URLRequest(url: home(.gmail)))
+    }
+
+    // MARK: Gmail session upkeep
+    // Google rotates its sign-in cookies only while a Google page is active.
+    // A page left frozen in a hidden panel or across sleep can let the session
+    // lapse, so an idle Gmail tab is reloaded periodically and after wake.
+    private func startGmailKeepAlive() {
+        guard gmailTimer == nil else { return }
+        let timer = Timer(timeInterval: 120, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in self?.gmailTick() }
+        }
+        timer.tolerance = 30
+        RunLoop.main.add(timer, forMode: .common)
+        gmailTimer = timer
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(systemDidWake),
+                                                          name: NSWorkspace.didWakeNotification, object: nil)
+    }
+    @objc private func systemDidWake() {
+        // Give the network a moment to return before reloading.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+            self?.refreshGmailIfIdle(olderThan: 5 * 60)
+        }
+    }
+    private func gmailTick() {
+        refreshGmailIfIdle(olderThan: 60 * 60)
+        updateGmailUnreadFromFeed()
+    }
+    private func refreshGmailIfIdle(olderThan age: TimeInterval) {
+        let key = Provider.gmail.rawValue
+        guard let view = views[.gmail], loading[key] != true, popups.isEmpty,
+              let url = view.url, Provider.gmail.owns(url) else { return }
+        // Never interrupt reading or writing, and leave sign-in pages alone.
+        if view.window?.isVisible == true { return }
+        if url.fragment?.hasPrefix("co") == true || url.query?.contains("compose") == true
+            || url.fragment?.contains("compose=") == true { return }
+        let stale = Date().timeIntervalSince(gmailLoadedAt ?? .distantPast) >= age
+        guard stale || failures[key] != nil else { return }
+        failures[key] = nil
+        view.reload()
+    }
+    /// Reads only the unread total from Gmail's own Atom feed inside the page.
+    private func updateGmailUnreadFromFeed() {
+        guard prefs.gmailMobile, let view = views[.gmail], Provider.gmail.owns(view.url) else { return }
+        let script = """
+        const response = await fetch('/mail/u/0/feed/atom', {credentials: 'include', cache: 'no-store'});
+        if (!response.ok) return -1;
+        const match = (await response.text()).match(/<fullcount>(\\d+)<\\/fullcount>/);
+        return match ? Number(match[1]) : -1;
+        """
+        view.callAsyncJavaScript(script, arguments: [:], in: nil, in: .defaultClient) { [weak self] result in
+            guard let self = self, self.prefs.gmailMobile,
+                  case .success(let value) = result, let count = (value as? NSNumber)?.intValue, count >= 0 else { return }
+            if self.gmailUnread != count { self.gmailUnread = count }
+        }
     }
     private func makeView(_ configuration: WKWebViewConfiguration) -> WKWebView {
         let view = WKWebView(frame: .zero, configuration: configuration)
@@ -63,18 +179,19 @@ final class WebStore: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
     func reload(_ provider: Provider) {
         failures[provider.rawValue] = nil
         let web = view(for: provider)
-        if web.url == nil { web.load(URLRequest(url: provider.website)) } else { web.reload() }
+        if web.url == nil { web.load(URLRequest(url: home(provider))) } else { web.reload() }
     }
-    func newChat(_ provider: Provider) { view(for: provider).load(URLRequest(url: provider.website)) }
+    func newChat(_ provider: Provider) { view(for: provider).load(URLRequest(url: home(provider))) }
     /// Loads Gmail early so the unread badge is available before the tab is opened.
     func preloadGmail() { _ = view(for: .gmail) }
     func openGmail(_ target: GmailView) {
         failures[Provider.gmail.rawValue] = nil
-        view(for: .gmail).load(URLRequest(url: target.url))
+        view(for: .gmail).load(URLRequest(url: target.url(mobile: prefs.gmailMobile)))
     }
     func openInBrowser(_ provider: Provider) {
         let current = view(for: provider).url
-        NSWorkspace.shared.open(current.flatMap { provider.owns($0) ? $0 : nil } ?? provider.website)
+        let usable = current.flatMap { provider.owns($0) && !isGmailMobileURL($0) ? $0 : nil }
+        NSWorkspace.shared.open(usable ?? provider.website)
     }
     func copyLatest(_ provider: Provider) {
         let web = view(for: provider)
@@ -109,7 +226,12 @@ final class WebStore: NSObject, ObservableObject, WKNavigationDelegate, WKUIDele
         failures[provider.rawValue] = nil
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        if let provider = provider(of: webView) { loading[provider.rawValue] = false }
+        guard let provider = provider(of: webView) else { return }
+        loading[provider.rawValue] = false
+        if provider == .gmail, Provider.gmail.owns(webView.url) {
+            gmailLoadedAt = Date()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.updateGmailUnreadFromFeed() }
+        }
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { failed(webView, error: error) }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { failed(webView, error: error) }

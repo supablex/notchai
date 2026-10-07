@@ -43,6 +43,9 @@ final class PanelController: NSObject {
         prefs.$webZoom.dropFirst().sink { [weak web] _ in
             DispatchQueue.main.async { web?.applyZoom() }
         }.store(in: &subscriptions)
+        prefs.$gmailMobile.dropFirst().removeDuplicates().sink { [weak web] _ in
+            DispatchQueue.main.async { web?.applyGmailLayout() }
+        }.store(in: &subscriptions)
         prefs.$keepHistory.dropFirst().sink { [weak chat] _ in
             DispatchQueue.main.async { chat?.saveHistory() }
         }.store(in: &subscriptions)

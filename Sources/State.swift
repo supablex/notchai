@@ -15,6 +15,7 @@ final class Preferences: ObservableObject {
     @Published var perplexityModel: String { didSet { defaults.set(perplexityModel, forKey: "perplexityModel") } }
     @Published var keepHistory: Bool { didSet { defaults.set(keepHistory, forKey: "keepHistory") } }
     @Published var opacity: Double { didSet { defaults.set(opacity, forKey: "opacity") } }
+    @Published var gmailMobile: Bool { didSet { defaults.set(gmailMobile, forKey: "gmailMobile") } }
     @Published var pinned = false
     @Published var showingSettings = false
     @Published var expanded = false
@@ -25,7 +26,8 @@ final class Preferences: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: ["fontSize": 13.0, "panelSize": 1, "hideDelay": 0.0,
-                                     "webZoom": 0.85, "keepHistory": false, "opacity": 0.9])
+                                     "webZoom": 0.85, "keepHistory": false, "opacity": 0.9,
+                                     "gmailMobile": true])
         // Apply the requested immediate-hide behavior to existing installs too.
         // Later choices in Settings remain persistent.
         if !defaults.bool(forKey: "instantHideDefaultApplied") {
@@ -42,6 +44,7 @@ final class Preferences: ObservableObject {
         perplexityModel = defaults.string(forKey: "perplexityModel") ?? Provider.perplexity.defaultModel
         keepHistory = defaults.bool(forKey: "keepHistory")
         opacity = min(1, max(0.4, defaults.double(forKey: "opacity")))
+        gmailMobile = defaults.bool(forKey: "gmailMobile")
     }
     /// New web-only services keep a persisted native preference untouched so
     /// returning to ChatGPT or Perplexity restores the user's previous mode.

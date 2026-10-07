@@ -467,6 +467,9 @@ struct SettingsView: View {
                     Slider(value: $prefs.webZoom, in: 0.65...1.1, step: 0.05).tint(accent)
                     HStack { Text("Gizlenme gecikmesi"); Spacer(); Text(prefs.hideDelay == 0 ? "Anında" : String(format: "%.1f sn", prefs.hideDelay)).foregroundColor(muted) }
                     Slider(value: $prefs.hideDelay, in: 0...1.5, step: 0.1).tint(accent)
+                    Toggle("Gmail’i mobil görünümde aç", isOn: $prefs.gmailMobile).toggleStyle(.switch).controlSize(.small)
+                    Text("Dar panelde daha okunaklı dokunmatik Gmail arayüzü. Kapatınca masaüstü Gmail açılır.")
+                        .font(.system(size: 10)).foregroundColor(muted).fixedSize(horizontal: false, vertical: true)
                     Toggle("Mac açılınca başlat", isOn: $loginEnabled).toggleStyle(.switch).controlSize(.small)
                         .onChange(of: loginEnabled) { enabled in
                             do {
@@ -511,7 +514,7 @@ struct SettingsView: View {
                 Divider()
                 Text("Giriş sayfası açılmıyorsa site gömülü tarayıcıyı desteklemiyor olabilir. E-posta ile girişi deneyebilir veya Sade modu kullanabilirsin. Gmail için gerekirse Tarayıcıda aç düğmesini kullan. Harici tarayıcı oturumu bu panele aktarılmaz.")
                     .font(.system(size: 10)).foregroundColor(muted).fixedSize(horizontal: false, vertical: true)
-                Text("NotchAI 1.0.6 · ⌥2 göster/gizle · Bağımsız kişisel uygulama").font(.system(size: 9)).foregroundColor(muted)
+                Text("NotchAI 1.0.8 · ⌥2 göster/gizle · Bağımsız kişisel uygulama").font(.system(size: 9)).foregroundColor(muted)
             }.font(.system(size: 12)).padding(18)
         }.onAppear { openAIKey = KeychainStore.load(.chatgpt); perplexityKey = KeychainStore.load(.perplexity) }
     }

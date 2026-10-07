@@ -1,4 +1,6 @@
-# NotchAI 1.0.7
+# NotchAI 1.0.8
+
+1.0.8: Gmail sekmesi varsayılan olarak Gmail’in **mobil görünümünde** açılır; dar panelde daha okunaklıdır (Ayarlar → *Gmail’i mobil görünümde aç* ile masaüstü görünüme dönülebilir). Mobil görünümde açılan e-postalar trackpad ve fare tekerleğiyle kaydırılabilir; Gmail’in “uygulamayı indir” bandı gizlenir. Gmail oturumunun zamanla düşmemesi için panel gizliyken Gmail sekmesi saatte bir ve Mac uykudan uyandığında arka planda yenilenir; okuma, yazma veya giriş sırasında yenileme yapılmaz.
 
 1.0.7: Uygulama uzun süre açık kaldıktan sonra panelin tam ekran uygulamaların (ör. Brave tam ekran) üzerinde artık açılmaması hatası giderildi; panel artık yeniden başlatma gerekmeden kendini onarır.
 
@@ -27,11 +29,13 @@ Bu ZIP kaynak ve kurulum paketidir. Ayarlar ve WebKit veri deposu önceki sürü
 | Perplexity | https://www.perplexity.ai/ | Web / Sade |
 | Copilot | https://github.com/copilot | Web |
 | Duck.ai | https://duck.ai/ | Web |
-| Gmail | https://mail.google.com/mail/u/0/ | Web |
+| Gmail | https://mail.google.com/mail/mu/mp/ (mobil) · https://mail.google.com/mail/u/0/ (masaüstü) | Web |
 
 Her sekme kendi web görünümünü saklar; sekme değiştirmek veya paneli gizlemek açık sayfayı yeniden oluşturmaz. Web sitelerinin kendi oturum ve bellek yönetimi geçerlidir. ChatGPT/Perplexity’de Sade seçiliyken yeni sekmelere geçersen Web görünür; geri döndüğünde Sade tercihin korunur.
 
-**Gmail girişi:** Google, başka bir uygulamanın içine yerleştirilmiş tarayıcılardan girişi engelleyebilir. Böyle bir durumda Gmail sekmesindeki **Tarayıcıda aç** düğmesini kullan. Safari/Chrome’da açılan oturum panele aktarılmaz. Gmail sekmesi Gmail’in web görünümüdür; Gmail API entegrasyonu değildir. Copilot ve diğer sitelerin giriş/CAPTCHA desteği de ilgili servise bağlıdır. Tarayıcı kimliği değiştirilmez, başka tarayıcıların çerezleri alınmaz.
+**Gmail girişi:** Google, başka bir uygulamanın içine yerleştirilmiş tarayıcılardan girişi engelleyebilir. Böyle bir durumda Gmail sekmesindeki **Tarayıcıda aç** düğmesini kullan. Safari/Chrome’da açılan oturum panele aktarılmaz. Gmail sekmesi Gmail’in web görünümüdür; Gmail API entegrasyonu değildir. Copilot ve diğer sitelerin giriş/CAPTCHA desteği de ilgili servise bağlıdır. Gmail mobil görünümü için yalnızca Gmail sekmesi kendini iPhone Safari olarak tanıtır; diğer sekmelerin tarayıcı kimliği değiştirilmez. Başka tarayıcıların çerezleri alınmaz.
+
+**Gmail oturumu:** Google oturum çerezlerini yalnızca bir Google sayfası etkinken yeniler. Bu yüzden uygulama, panel gizliyken Gmail sekmesini saatte bir ve uykudan sonra yeniler. Google güvenlik nedeniyle oturumu yine de kapatırsa (ör. şifre değişikliği, şüpheli giriş kontrolü) bir kez yeniden giriş yapman gerekir.
 
 ## Kullanım
 
@@ -43,7 +47,7 @@ Her sekme kendi web görünümünü saklar; sekme değiştirmek veya paneli gizl
 - **Yenile / tarayıcı:** Alttaki yenile ve dışarı açma düğmeleri seçili sekmeyi kullanır.
 - **Tamamen çık:** Menü simgesine sağ tıkla → NotchAI’den çık.
 
-Web metni yalnızca kopyalama düğmesine veya kısayoluna bastığında okunur. Yeni sekmelerde yalnızca seçtiğin metin kopyalanır; Gmail gelen kutusu veya e-postalar topluca okunmaz.
+Web metni yalnızca kopyalama düğmesine veya kısayoluna bastığında okunur. Yeni sekmelerde yalnızca seçtiğin metin kopyalanır; Gmail gelen kutusu veya e-postalar topluca okunmaz. Mobil görünümde sekmedeki okunmamış sayısı, Gmail sayfasının içinden Gmail’in kendi Atom akışından yalnızca sayı olarak alınır; e-posta içerikleri uygulamaya aktarılmaz.
 
 Panelin varsayılan boyutu **520 × 460**, Sade mod yazısı **13 punto**, web ölçeği **%85**. Ayarlar’dan 460 × 420 veya 600 × 560 seçilebilir. Otomatik gizlenme için iğne kapalı ve gizlenme gecikmesi **Anında** olmalıdır. Sitelerin kendi tema ayarları uygulamanın açık görünümünden bağımsız olabilir.
 
